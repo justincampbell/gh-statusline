@@ -181,6 +181,11 @@ func TestFieldsPopulated(t *testing.T) {
 		"authorTag":          "@alice",
 		"labelTags":          "bug p1",
 		"ciGroup":            "✓»#42",
+		"stackNumber":        "0",
+		"stackPosition":      "0",
+		"stackSize":          "0",
+		"stackURL":           "",
+		"stackIndicator":     "",
 	}
 
 	if len(got) != len(want) {
@@ -251,5 +256,26 @@ func TestRenderInvalidTemplate(t *testing.T) {
 	s := &pr.State{Number: 42, State: "OPEN"}
 	if _, err := Render(s, plain(), "{{.bogus"); err == nil {
 		t.Error("expected parse error")
+	}
+}
+
+func TestRenderStackIndicator(t *testing.T) {
+	s := &pr.State{
+		Number: 102, State: "OPEN", CIStatus: "passed", Author: "someone", Viewer: "x",
+		StackNumber: 42290, StackPosition: 2, StackSize: 13,
+		StackURL: "https://github.com/o/r/stack/42290",
+	}
+	got, _ := Render(s, plain(), "")
+	if want := "✓ #102 2/13 @someone"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	linked := Mode{NoColor: true}.StackIndicator(s)
+	if !strings.Contains(linked, "https://github.com/o/r/stack/42290") {
+		t.Errorf("expected stack hyperlink, got %q", linked)
+	}
+	s.StackNumber = 0
+	got, _ = Render(s, plain(), "")
+	if want := "✓ #102 @someone"; got != want {
+		t.Errorf("unstacked: got %q, want %q", got, want)
 	}
 }

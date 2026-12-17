@@ -79,6 +79,15 @@ func (m Mode) numberColor(s *pr.State, text string) string {
 	}
 }
 
+// StackIndicator renders a dim, hyperlinked "position/size" when the PR is part
+// of a stack, otherwise an empty string.
+func (m Mode) StackIndicator(s *pr.State) string {
+	if s == nil || s.StackNumber == 0 || s.StackSize == 0 {
+		return ""
+	}
+	return m.hyperlink(m.dim(fmt.Sprintf("%d/%d", s.StackPosition, s.StackSize)), s.StackURL)
+}
+
 // CommentIndicator returns a cyan count when there are unresolved review
 // threads, otherwise an empty string.
 func (m Mode) CommentIndicator(n int) string {

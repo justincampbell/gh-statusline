@@ -16,6 +16,10 @@ type State struct {
 	AutoMerge          bool    `json:"autoMerge"`
 	MergeQueueState    string  `json:"mergeQueueState"`
 	MergeQueuePosition int     `json:"mergeQueuePosition"`
+	StackNumber        int     `json:"stackNumber"`
+	StackPosition      int     `json:"stackPosition"`
+	StackSize          int     `json:"stackSize"`
+	StackURL           string  `json:"stackURL"`
 	Author             string  `json:"author"`
 	Labels             []Label `json:"labels"`
 	UnresolvedComments int     `json:"unresolvedComments"`

@@ -32,6 +32,7 @@ unchecked items are candidates we could add.
 - [ ] Reactions on the PR body
 - [x] Review decision — `.reviewDecision` (`APPROVED`/`CHANGES_REQUESTED`/`REVIEW_REQUIRED`)
 - [ ] Source branch name
+- [x] Stack position — `.stackNumber`, `.stackPosition`, `.stackSize`, `.stackURL` (raw), `.stackIndicator` (dim, hyperlinked `2/13`)
 - [ ] Target branch name (e.g., when not the repo default)
 - [ ] Total comment count (all conversation comments)
 - [ ] Total review thread count (resolved + unresolved)
