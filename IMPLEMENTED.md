@@ -31,6 +31,7 @@ unchecked items are candidates we could add.
 - [ ] Per-reviewer latest review states
 - [ ] Reactions on the PR body
 - [x] Review decision — `.reviewDecision` (`APPROVED`/`CHANGES_REQUESTED`/`REVIEW_REQUIRED`)
+- [x] Stack position — `.stackNumber`, `.stackPosition`, `.stackSize`, `.stackURL`, `.stackIndicator` (dim, linked `2/13`)
 - [ ] Source branch name
 - [ ] Target branch name (e.g., when not the repo default)
 - [ ] Total comment count (all conversation comments)

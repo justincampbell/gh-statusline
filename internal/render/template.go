@@ -11,7 +11,7 @@ import (
 
 // DefaultTemplate renders, byte-for-byte, the same statusline that
 // `recon statusline pr` emits.
-const DefaultTemplate = `{{join " " .commentIndicator .ciGroup .authorTag .labelTags}}`
+const DefaultTemplate = `{{join " " .commentIndicator .ciGroup .stackIndicator .authorTag .labelTags}}`
 
 // Render applies tpl (defaults to DefaultTemplate) to the PR state.
 // Returns "" when there is no PR for the current branch.
@@ -66,6 +66,10 @@ func Fields(s *pr.State, m Mode) []Field {
 		{"labels", "raw"},
 		{"unresolvedComments", "raw"},
 		{"ciStatus", "raw"},
+		{"stackNumber", "raw"},
+		{"stackPosition", "raw"},
+		{"stackSize", "raw"},
+		{"stackURL", "raw"},
 		{"ci", "helper"},
 		{"mergeIndicator", "helper"},
 		{"prLink", "helper"},
@@ -73,6 +77,7 @@ func Fields(s *pr.State, m Mode) []Field {
 		{"authorTag", "helper"},
 		{"labelTags", "helper"},
 		{"ciGroup", "helper"},
+		{"stackIndicator", "helper"},
 	}
 
 	out := make([]Field, 0, len(order))
@@ -125,6 +130,10 @@ func dataFor(s *pr.State, m Mode) map[string]any {
 		"labels":             s.Labels,
 		"unresolvedComments": s.UnresolvedComments,
 		"ciStatus":           s.CIStatus,
+		"stackNumber":        s.StackNumber,
+		"stackPosition":      s.StackPosition,
+		"stackSize":          s.StackSize,
+		"stackURL":           s.StackURL,
 		// pre-rendered helpers
 		"ci":               m.CI(s.CIStatus),
 		"mergeIndicator":   m.MergeIndicator(s),
@@ -133,6 +142,7 @@ func dataFor(s *pr.State, m Mode) map[string]any {
 		"authorTag":        m.AuthorTag(s.Author, s.Viewer),
 		"labelTags":        m.Labels(s.Labels),
 		"ciGroup":          ciGroup(m, s),
+		"stackIndicator":   m.StackIndicator(s),
 	}
 }
 
