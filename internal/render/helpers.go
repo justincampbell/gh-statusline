@@ -101,6 +101,16 @@ func (m Mode) AuthorTag(author, viewer string) string {
 	return m.magenta(tag)
 }
 
+// StackIndicator renders a dim, hyperlinked "position/size" (e.g. "2/13") when
+// the PR is part of a stack, otherwise an empty string.
+func (m Mode) StackIndicator(s *pr.State) string {
+	if s == nil || s.StackNumber == 0 || s.StackSize == 0 {
+		return ""
+	}
+	label := fmt.Sprintf("%d/%d", s.StackPosition, s.StackSize)
+	return m.hyperlink(m.dim(label), s.StackURL)
+}
+
 // RepoStatus renders a dimmed, hyperlinked "owner/repo". A failing CI rollup
 // for the current branch is prepended (no separator); passing/pending/none
 // stays quiet so the prompt only lights up when something actually needs

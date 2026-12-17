@@ -21,6 +21,10 @@ type State struct {
 	UnresolvedComments int     `json:"unresolvedComments"`
 	CIStatus           string  `json:"ciStatus"`
 	Viewer             string  `json:"viewer"`
+	StackNumber        int     `json:"stackNumber"`
+	StackPosition      int     `json:"stackPosition"`
+	StackSize          int     `json:"stackSize"`
+	StackURL           string  `json:"stackURL"`
 }
 
 // InMergeQueue is true when this PR has an active merge queue entry, in any

@@ -98,6 +98,10 @@ apply colors and OSC 8 hyperlinks the way the default template does.
 | `.labels` | `[]Label` | `[{Name, Color}, …]` |
 | `.unresolvedComments` | `int` | `2` |
 | `.ciStatus` | `string` | `"passed"` / `"failed"` / `"pending"` / `"none"` |
+| `.stackNumber` | `int` | `42290`; 0 when not stacked |
+| `.stackPosition` | `int` | `2` (1 = bottom of the stack) |
+| `.stackSize` | `int` | `13` |
+| `.stackURL` | `string` | `"https://github.com/o/r/stack/42290"` |
 
 ### Pre-rendered helpers
 
@@ -110,6 +114,7 @@ apply colors and OSC 8 hyperlinks the way the default template does.
 | `.authorTag` | `@author`, magenta when it's not you, dim when it is |
 | `.labelTags` | Space-joined, hex-colored label names |
 | `.ciGroup` | `.ci` + `.mergeIndicator` + `.prLink` with the spacing the default template uses |
+| `.stackIndicator` | Dim `2/13` (position/size) linked to the stack page, or empty when not stacked |
 
 ### Template functions
 
@@ -121,7 +126,7 @@ apply colors and OSC 8 hyperlinks the way the default template does.
 ### Default template
 
 ```
-{{join " " .commentIndicator .ciGroup .authorTag .labelTags}}
+{{join " " .commentIndicator .ciGroup .stackIndicator .authorTag .labelTags}}
 ```
 
 ### Inspecting field values
@@ -135,6 +140,7 @@ commentIndicator  2
 authorTag         @justin
 labelTags         bug
 ciGroup           ✓ #42
+stackIndicator    2/13
 ```
 
 ## Output

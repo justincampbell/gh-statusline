@@ -200,3 +200,34 @@ func TestBuildBranchURLFallback(t *testing.T) {
 		t.Errorf("Branch.CIStatus=%q, want failed", r.Branch.CIStatus)
 	}
 }
+
+func TestBuildStacked(t *testing.T) {
+	raw := `{"viewer":{"login":"a"},"repository":{"url":"https://github.com/o/r","pullRequests":{"nodes":[
+		{"number":102,"state":"OPEN","stack":{"number":42290,"size":13},"stackEntry":{"position":2}}
+	]}}}`
+	var data gqlData
+	if err := json.Unmarshal([]byte(raw), &data); err != nil {
+		t.Fatal(err)
+	}
+	s := build("o", "r", &data).PR
+	if s.StackNumber != 42290 || s.StackPosition != 2 || s.StackSize != 13 {
+		t.Errorf("unexpected stack fields: %+v", s)
+	}
+	if s.StackURL != "https://github.com/o/r/stack/42290" {
+		t.Errorf("StackURL=%q", s.StackURL)
+	}
+}
+
+func TestBuildUnstacked(t *testing.T) {
+	raw := `{"viewer":{"login":"a"},"repository":{"pullRequests":{"nodes":[
+		{"number":102,"state":"OPEN","stack":null,"stackEntry":null}
+	]}}}`
+	var data gqlData
+	if err := json.Unmarshal([]byte(raw), &data); err != nil {
+		t.Fatal(err)
+	}
+	s := build("o", "r", &data).PR
+	if s.StackNumber != 0 || s.StackPosition != 0 || s.StackSize != 0 || s.StackURL != "" {
+		t.Errorf("expected no stack fields: %+v", s)
+	}
+}
