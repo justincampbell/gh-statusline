@@ -38,6 +38,7 @@ template variable alongside its current value — useful for designing custom
 | `--timeout <duration>` | `3s` | Deadline for the GraphQL request before falling back to stale cache (`0` disables) |
 | `--no-color` | `false` | Strip ANSI colors (also honors the `NO_COLOR` env var) |
 | `--no-hyperlinks` | `false` | Strip OSC 8 hyperlinks |
+| `--version` | | Print the extension version and exit |
 
 ### Examples
 
