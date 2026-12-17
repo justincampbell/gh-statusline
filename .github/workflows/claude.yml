@@ -6,22 +6,60 @@ on:
   pull_request_review_comment:
     types: [created]
   issues:
-    types: [opened, assigned]
+    types: [opened]
   pull_request_review:
     types: [submitted]
 
 jobs:
+  # A new issue from the repo owner gets a branch and a draft PR, with no @claude needed.
+  # Owner only: the repo is public, and anyone can open an issue.
+  implement:
+    if: github.event_name == 'issues' && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          track_progress: true
+          prompt: |
+            Implement issue #${{ github.event.issue.number }} in ${{ github.repository }}.
+            Read it with `gh issue view ${{ github.event.issue.number }}`, and follow CLAUDE.md.
+
+            1. Create a branch named claude/issue-${{ github.event.issue.number }}.
+            2. Make the change, with tests. Run `go build ./...`, `go test ./...` and `go vet ./...` until they pass.
+            3. Commit, push the branch, and open a draft PR with
+               `gh pr create --draft --fill-first --body "Closes #${{ github.event.issue.number }}" --base main`,
+               then edit the body to explain the change and anything left open.
+          claude_args: >-
+            --allowedTools "Edit,Write,Read,Glob,Grep,Bash(git:*),Bash(go:*),Bash(gofmt:*),Bash(gh issue view:*),Bash(gh pr create:*),Bash(gh pr edit:*),Bash(gh pr view:*)"
+
+  # @claude in a comment or review: do what it asks, and open a draft PR for any branch it pushes.
   claude:
     if: |
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
-      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
-      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      pull-requests: read
-      issues: read
+      contents: write
+      pull-requests: write
+      issues: write
       id-token: write
       actions: read # Required for Claude to read CI results on PRs
     steps:
@@ -35,16 +73,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
-          # This is an optional setting that allows Claude to read CI results on PRs
           additional_permissions: |
             actions: read
-
-          # Optional: Give a custom prompt to Claude. If this is not specified, Claude will perform the instructions specified in the comment that tagged it.
-          # prompt: 'Update the pull request description to include a summary of changes.'
-
-          # Optional: Add claude_args to customize behavior and configuration
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
-          # claude_args: '--allowed-tools Bash(gh pr *)'
-
+          claude_args: >-
+            --allowedTools "Bash(go:*),Bash(gh pr create:*),Bash(gh pr view:*)"
+            --append-system-prompt "When you push a new branch for an issue, open a draft PR for it yourself with gh pr create --draft (body: Closes #<issue>), and link the PR instead of a create-PR link."
