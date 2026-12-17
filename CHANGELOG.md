@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 ### Added
 - Stacked PR position. `.stackIndicator` renders a dim, hyperlinked
   `position/size` (e.g. `2/13`) right after `.ciGroup` in the default template,
