@@ -45,7 +45,9 @@ func main() {
 			"Output is cached briefly to keep latency off the GitHub API hot path.",
 		SilenceUsage: true,
 		RunE:         run,
+		Version:      currentVersion(),
 	}
+	rootCmd.SetVersionTemplate("gh-statusline {{.Version}}\n")
 	addFlags(rootCmd)
 
 	prCmd := &cobra.Command{
